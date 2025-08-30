@@ -1,7 +1,8 @@
 
 
-from datetime import datetime 
+from datetime import datetime
 from enum import Enum
+
 import os
 from typing import TypedDict
 
@@ -141,7 +142,7 @@ async def create_book(
     background_tasks: BackgroundTasks,
     user_id: int = 1
 ) -> BookType | list[BookType]:
-    """Crate book endpoint"""
+    """Create book endpoint"""
     if isinstance(book_data, list):
         for book in book_data:
             books.append(book)
@@ -182,6 +183,6 @@ async def delete_book(book_id: int) -> None:
     """Delete book"""
 
 
-if _name_ == "main":
+if __name__ == "main":
     uvicorn.run("main:app", host=HOST, port=PORT, reload=RELOAD)
 
