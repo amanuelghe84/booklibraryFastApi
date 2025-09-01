@@ -4,14 +4,16 @@ from datetime import datetime
 from enum import Enum
 
 import os
-from typing import TypedDict
-
+from typing import Any, AsyncGenerator, TypedDict, cast
+from beanie import Document, init_beanie
+from fastapi.concurrency import asynccontextmanager
+import motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel
 import uvicorn
 from fastapi import FastAPI, status, BackgroundTasks
 
 
-class BookType(TypedDict):
-    id: int
+class BookType(Document):
     title: str
     author: str
     published: str
@@ -19,30 +21,28 @@ class BookType(TypedDict):
     in_stock: bool
     price: float
     rating: float
+    
+    class Settings:
+        name: "books"
 
 
-class PartialBookType(TypedDict):
-    id: int | None
-    title: str | None
-    author: str | None
-    published: str | None
-    pages: int | None
-    in_stock: bool | None
-    price: float | None
-    rating: float | None
+class PartialBookType(BaseModel):
+    id: int | None = None
+    title: str | None = None
+    author: str | None = None
+    published: str | None = None
+    pages: int | None = None
+    in_stock: bool | None = None
+    price: float | None = None
+    rating: float | None = None
 
 
-class BookOpResponse(TypedDict):
+class BookOpResponse(BaseModel):
     success: bool
     message: str
     
     
-class UserType(TypedDict):
-    id: int
-    username: str
-    email: str
-    full_name: str | None
-    disabled: bool | None
+#
     
 
 class Actions(str, Enum):
@@ -60,7 +60,7 @@ class ActivityType(TypedDict):
 
 
 # Sample data
-books: list[BookType] = [
+books: list[BaseModel] = [
     {
         "id": 1,
         "title": "Clean Code",
@@ -102,10 +102,35 @@ APP_DESCRIPTION = os.getenv("APP_DESCRIPTION", "A simple API to manage a books c
 HOST = os.getenv("HOST", "127.0.0.1")
 PORT = int(os.getenv("PORT", "8000"))
 RELOAD = os.getenv("RELOAD", "True").lower() == "true"
+DATABASE_HOST= os.getenv("DATABASE_HOST", "localhost")
+DATABASE_PORT= os.getenv("DATABASE_HOST", "27019")
+DATABASE_NAME= os.getenv("DATABASE_HOST", "mydb")
+DATABASE_USER= os.getenv("DATABASE_HOST", "root")
+DATABASE_PASSWORD= os.getenv("DATABASE_HOST", "example")
+DATABASE_AUTH_SOURCE= os.getenv("DATABASE_HOST", "Admin")
+
+DATABASE_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/books_db")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    # Startup
+    client: AsyncIOMotorClient = AsyncIOMotorClient(DATABASE_URI)
+    db = client.get_default_database()
+    await init_beanie(database=cast(Any, db), document_models=[Book])
+    yield
+    # Shutdown
+    client.close()
+    
 
 
 # Create FastApi app
-app = FastAPI(title=APP_NAME, description=APP_DESCRIPTION, version=APP_VERSION)
+app = FastAPI(
+    title=APP_NAME,
+    description=APP_DESCRIPTION,
+    version=APP_VERSION,
+    lifespan=lifespan,
+    )
 
 # class Actions(str, Enum):
 #     CREATE = "create" 
