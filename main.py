@@ -45,54 +45,19 @@ class BookOpResponse(BaseModel):
 #
     
 
-class Actions(str, Enum):
-    CREATE = "create" 
-    UPDATE = "update"
-    DELETE = "delete"
+#
     
-class ActivityType(TypedDict):
-    id: int
-    user_id: int
-    book_id: int
-    action: Actions
-    timestamp: datetime
+#
 
 
 
 # Sample data
-books: list[BaseModel] = [
-    {
-        "id": 1,
-        "title": "Clean Code",
-        "author": "Robert C. Martin",
-        "published": "2008-08-01",
-        "pages": 464,
-        "in_stock": True,
-        "price": 35.99,
-        "rating": 4.7,
-    }
-]
-
-users: list[UserType] = [
-    {
-        "id": 1,
-        "username": "johndoe",
-        "email": "johndoe@example.com",
-        "full_name": "John Doe",
-        "disabled": False,
-    },
-    {
-        "id": 2,
-        "username": "janedoe",
-        "email": "janedoe@example.com",
-        "full_name": "Jane Doe",
-        "disabled": False,
-    }
-]
+#
+#
 
 
 # activities
-activities: list[ActivityType] = []
+#
 
 
 # Environment configuration
