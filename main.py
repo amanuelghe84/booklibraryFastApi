@@ -7,7 +7,6 @@ import os
 from typing import Any, AsyncGenerator, TypedDict, cast
 from beanie import Document, init_beanie
 from fastapi.concurrency import asynccontextmanager
-import motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel
 import uvicorn
 from fastapi import FastAPI, status, BackgroundTasks
